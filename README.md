@@ -1,7 +1,8 @@
-# FSM – Modélisation et Transformation de Machines à États Finis avec EMF et Henshin
+# FSM – Modélisation et minimisation d'automates finis avec EMF et Henshin
 
 <p align="center">
-  <strong>Projet de modélisation et d'ingénierie dirigée par les modèles (IDM)</strong>
+  <strong>Projet de modélisation et d'ingénierie dirigée par les modèles (IDM)</strong><br/>
+  Master 2 Génie Logiciel – Université M'Hamed Bougara de Boumerdès (UMBB)
 </p>
 
 <p align="center">
@@ -11,208 +12,159 @@
   <img src="https://img.shields.io/badge/Project-Academic-green" />
 </p>
 
-## 1. Présentation du projet
+## 1. Présentation
 
-Ce projet consiste à développer un environnement de modélisation et de transformation de **machines à états finis (Finite State Machines – FSM)** en utilisant l'écosystème Eclipse Modeling.
+Ce projet met en œuvre un environnement de modélisation et de transformation de **machines à états finis (FSM)** dans l'écosystème Eclipse Modeling.
 
-Il s'appuie principalement sur deux technologies :
+- **EMF / Ecore** : définition du métamodèle des automates, génération du code Java, éditeur d'instances.
+- **Henshin** : définition et exécution d'une **transformation endogène** (FSM vers FSM) qui **minimise** un automate fini déterministe.
 
-- **Eclipse Modeling Framework (EMF)** : pour définir le métamodèle des machines à états finis, générer les classes Java correspondantes et fournir les mécanismes de manipulation des modèles.
-- **Henshin** : pour définir et exécuter des transformations de modèles de manière déclarative, à partir de règles de transformation graphiques ou structurées.
-
-L'objectif est de disposer d'une architecture organisée permettant de définir les éléments d'une machine à états finis, de créer et modifier des modèles, puis de travailler sur leur transformation à l'aide de Henshin.
+La transformation de minimisation fusionne les états équivalents, c'est-à-dire les états qu'aucun mot ne permet de distinguer. Elle est fondée sur le **marquage des paires distinguables**, décrit dans le rappel du TP5 (le même problème est aussi traité par l'algorithme de Hopcroft).
 
 ## 2. Objectifs
 
-- Définir un métamodèle Ecore représentant une machine à états finis.
-- Générer les classes Java et les composants EMF associés.
-- Mettre en place un environnement d'édition des modèles.
-- Organiser les composants sous forme de plugins Eclipse.
-- Définir des règles de transformation avec Henshin.
-- Étudier la transformation et la minimisation des machines à états finis.
+- Définir un métamodèle Ecore d'automate fini, avec des contraintes OCL.
+- Étendre ce métamodèle pour la transformation (classe `Tag`, attribut `representer`).
+- Écrire les règles et les unités de transformation Henshin.
+- Valider la transformation sur des automates de test, avant et après minimisation.
 
-## 3. Architecture du projet
-
-Le dépôt est organisé en trois projets Eclipse indépendants, qui constituent les différentes couches de l'application.
+## 3. Architecture du dépôt
 
 ```text
 FSM-Henshin-Model-Transformation/
 │
-├── fsm/
-│   ├── META-INF/
+├── fsm/                          Plugin principal : métamodèle et transformation
 │   ├── models/
-│   │   ├── FiniteStateMachine.ecore
-│   │   └── FiniteStateMachine.genmodel
-│   ├── src/
-│   ├── minimize.henshin
-│   └── minimize.henshin_diagram
+│   │   ├── FiniteStateMachine.ecore     Métamodèle étendu (Tag, representer)
+│   │   └── FiniteStateMachine.genmodel  Configuration de génération EMF
+│   ├── src/                      Classes Java générées
+│   ├── minimize.henshin          Règles et unités de la minimisation
+│   └── minimize.henshin_diagram  Représentation graphique (à régénérer)
 │
-├── fsm.edit/
-│   ├── META-INF/
-│   ├── icons/
-│   └── src/
-│       └── fsm/provider/
+├── fsm.edit/                     Couche d'édition (ItemProviders, icônes)
+├── fsm.editor/                   Éditeur d'instances (arborescent)
 │
-└── fsm.editor/
-    ├── META-INF/
-    ├── icons/
-    └── src/
-        └── fsm/presentation/
+├── test_tp5/                     Exemple de test du TP5
+│   ├── exemple_tp5_entree.fsm    Automate de départ (4 états)
+│   └── exemple_tp5_attendu.fsm   Résultat attendu (3 états)
+│
+└── rapport_tp_fsm/               Compte rendu du TP5 (LaTeX et PDF)
 ```
 
-### 3.1. Plugin `fsm` – Modèle et métamodèle
+### Plugin `fsm`
 
-Ce plugin constitue la couche centrale du projet.
+- `FiniteStateMachine.ecore` : classes `Automaton`, `State`, `Transition`, `Tag` et leurs références. Les contraintes OCL (par exemple un état initial unique) sont portées par les annotations du métamodèle.
+- `minimize.henshin` : module Henshin important le métamodèle `models/FiniteStateMachine.ecore`.
 
-Il contient notamment :
+### Plugins `fsm.edit` et `fsm.editor`
 
-- Le fichier `FiniteStateMachine.ecore`, qui définit le métamodèle de la machine à états finis.
-- Le fichier `FiniteStateMachine.genmodel`, utilisé pour configurer la génération de code EMF.
-- Les classes Java générées correspondant aux éléments du modèle.
-- Le fichier `minimize.henshin`, qui contient la définition d'une transformation Henshin liée à la minimisation des machines à états finis.
-- Le fichier `minimize.henshin_diagram`, associé à la représentation graphique de la transformation.
+Code généré par EMF à partir du fichier `.genmodel`. Il permet de créer, visualiser et modifier des instances d'automates dans Eclipse.
 
-### 3.2. Plugin `fsm.edit` – Couche d'édition
+## 4. La transformation de minimisation
 
-Ce plugin fournit les fonctionnalités d'édition et de présentation des éléments du modèle EMF.
+### Principe
 
-Il comprend notamment :
+1. **Marquage** : les paires (état final, état non final) sont distinguables. Puis une paire (p, q) est distinguable si, pour une même garde `a`, les états `δ(p, a)` et `δ(q, a)` forment une paire distinguable.
+2. **Équivalence** : les paires restées sans marque sont équivalentes.
+3. **Fusion** : dans chaque classe d'équivalence, un état est élu représentant ; les transitions sont redirigées vers lui, puis les états non représentants sont supprimés.
+4. **Nettoyage** : les balises `Tag` et l'attribut `representer` sont retirés.
 
-- Les classes `ItemProvider`.
-- Les adaptateurs permettant de représenter les éléments du modèle.
-- La fabrique `FsmItemProviderAdapterFactory`.
-- Les icônes associées aux éléments de la machine à états finis.
+### Règles et unités
 
-Il facilite l'interaction avec les objets du modèle dans l'environnement Eclipse.
+Le module contient **13 règles** :
 
-### 3.3. Plugin `fsm.editor` – Éditeur de modèles
-
-Ce plugin fournit l'environnement permettant de créer, visualiser et modifier les modèles de machines à états finis.
-
-Il contient notamment :
-
-- `FsmEditor.java` : l'éditeur du modèle.
-- `FsmModelWizard.java` : l'assistant de création de nouveaux modèles.
-- `FsmActionBarContributor.java` : la contribution aux actions et à la barre d'outils de l'éditeur.
-- Les composants nécessaires à l'intégration de l'éditeur dans Eclipse.
-
-## 4. Technologies et outils
-
-| Technologie | Rôle dans le projet |
+| Étape | Règles |
 |---|---|
-| Java | Langage de programmation |
-| Eclipse IDE | Environnement de développement |
-| EMF | Définition et manipulation des modèles |
-| Ecore | Définition du métamodèle |
-| GenModel | Configuration de génération du code EMF |
-| Henshin | Définition des transformations de modèles |
-| Eclipse PDE | Développement des plugins Eclipse |
-| Git & GitHub | Gestion de versions et hébergement du projet |
+| Marquage | `initMarking`, `propagateMarking`, `propagateMarkingRev` |
+| Équivalence | `markEquivalentStates` |
+| Fusion (`mergeStates`) | `electRepresenter`, `redirectIncoming`, `redirectInitial`, `deleteOutgoing`, `deleteTagsFirst`, `deleteTagsSecond`, `deleteState` |
+| Nettoyage | `cleanup`, `resetRepresenter` |
 
-## 5. Henshin et la transformation de modèles
+Hiérarchie des unités, à partir de la racine `Minimize` :
 
-### Qu'est-ce que Henshin ?
+```text
+Minimize (séquentielle, racine)
+├── MarkingPhase (séquentielle)
+│   ├── LoopInitMarking → initMarking
+│   └── LoopPropagation → PropagationChoice → propagateMarking | propagateMarkingRev
+├── LoopMarkEquivalentStates → markEquivalentStates
+├── mergeStates (séquentielle)
+│   ├── LoopElectRepresenter → electRepresenter
+│   ├── LoopRedirectIncoming → redirectIncoming
+│   ├── LoopRedirectInitial → redirectInitial
+│   ├── LoopDeleteOutgoing → deleteOutgoing
+│   ├── LoopDeleteTags → DeleteTagsChoice → deleteTagsFirst | deleteTagsSecond
+│   └── LoopDeleteState → deleteState
+├── LoopCleanup → cleanup
+└── LoopResetRepresenter → resetRepresenter
+```
 
-**Henshin** est un framework de transformation de modèles intégré à l'écosystème Eclipse Modeling.
+Les `LoopUnit` appliquent leur règle tant que c'est possible. Une règle Henshin ne s'applique qu'une fois sur sa première occurrence : c'est pourquoi l'exécution d'une règle seule ne suffit pas à obtenir un résultat complet.
 
-Il permet de transformer des modèles EMF en définissant des règles de transformation.
-
-Une règle Henshin décrit comment modifier un modèle à partir de conditions et de structures graphiques :
-
-- Les éléments à reconnaître dans le modèle.
-- Les éléments à conserver.
-- Les éléments à supprimer.
-- Les éléments à créer ou à modifier.
-
-Les transformations peuvent être organisées en unités et exécutées sur des modèles EMF.
-
-### Application au projet FSM
-
-Dans ce projet, Henshin est utilisé pour travailler sur la transformation des modèles de machines à états finis.
-
-Le fichier :
-
-`minimize.henshin`
-
-contient la définition de la transformation associée à la minimisation d'une machine à états finis.
-
-La minimisation d'une FSM est une opération qui vise à obtenir une machine équivalente comportant moins d'états, tout en préservant son comportement reconnu.
-
-Cette partie permet d'étudier l'application des règles de transformation sur les modèles définis avec EMF.
-
-## 6. Installation et exécution
+## 5. Installation
 
 ### Prérequis
 
-- Eclipse IDE.
-- Java Development Kit (JDK).
-- Eclipse Modeling Framework (EMF).
-- Henshin.
-- Eclipse Plug-in Development Environment (PDE).
+- Eclipse IDE (paquet *Eclipse Modeling Tools*, version 2026-09 testée par le TP).
+- JDK 21 recommandé (le plugin `fsm.editor` déclare JavaSE-21 ; un avertissement de version peut apparaître).
+- EMF, Henshin 1.8 et Eclipse PDE. Pour Henshin, utilisez le site de mise à jour `http://download.eclipse.org/modeling/emft/henshin/updates/1.8.0`.
 
-### Importer le projet dans Eclipse
-
-1. Cloner le dépôt :
+### Import dans Eclipse
 
 ```bash
 git clone https://github.com/Siamsell/FSM-Henshin-Model-Transformation.git
 ```
 
-2. Ouvrir Eclipse IDE.
+1. `File → Import → Existing Projects into Workspace`, puis sélectionnez le dossier cloné.
+2. Importez `fsm`, `fsm.edit` et `fsm.editor`.
+3. Vérifiez que le dossier `models/` existe bien dans le projet `fsm`. Le fichier `minimize.henshin` le référence par un chemin relatif.
+4. Lancez un **Eclipse Application** (`Run As → Eclipse Application`) pour utiliser l'éditeur d'instances dans un espace de travail séparé.
 
-3. Accéder à :
+## 6. Utilisation : minimiser un automate
 
-`File → Import → Existing Projects into Workspace`
+1. Ouvrez `minimize.henshin` dans l'éditeur Henshin.
+2. Vérifiez que la racine `Minimize` est cochée comme **Root Unit**.
+3. Clic droit sur `minimize.henshin` → `Henshin → Apply Transformation...`.
+4. Dans la boîte de dialogue : `Unit` = `Minimize`, `Input Model` = votre fichier `.fsm`, `Output Model` vide (transformation endogène).
+5. Cliquez sur `Apply`, puis ouvrez le fichier pour vérifier le résultat.
 
-4. Sélectionner le dossier du dépôt cloné.
+### Test de référence
 
-5. Importer les trois plugins :
-   - `fsm`
-   - `fsm.edit`
-   - `fsm.editor`
+Lancez `Minimize` sur `test_tp5/exemple_tp5_entree.fsm`. Le résultat attendu est `test_tp5/exemple_tp5_attendu.fsm` :
+- 3 états : S4 (initial, représentant), S2 et S3 (final) ;
+- aucune balise `Tag` ;
+- même langage que l'automate d'entrée.
 
-6. Vérifier les dépendances des plugins dans leurs fichiers `MANIFEST.MF`.
+Pour tester pas à pas, suivez le workflow de l'énoncé : `initMarking` seule (une seule balise est créée), puis `LoopInitMarking`, puis `MarkingPhase`, puis `mergeStates`, puis `Minimize` complet.
 
-7. Configurer l'environnement Eclipse avec les composants EMF et Henshin nécessaires.
+## 7. Limites connues
 
-## 7. Concepts abordés
+- **Découpage de `mergeStates`** : une seule règle ne peut pas à la fois rediriger les transitions et supprimer l'état, car Henshin refuse la suppression tant qu'une arête pointe encore vers lui. La fusion est donc répartie sur plusieurs règles.
+- **Paramètre `a`** : il est de type `EBoolean` (et non `EString` comme le suggère l'énoncé), car la garde des transitions est booléenne dans ce métamodèle.
+- **Diagramme** : `minimize.henshin_diagram` peut être obsolète après une modification du module. Il faut le recréer à partir de `minimize.henshin`.
+- **Représentants** : le choix de l'état représentant est arbitraire. Le résultat peut donc contenir S2 au lieu de S1, par exemple. Les deux automates sont équivalents à un renommage près.
+- **Validation** : les règles ont été vérifiées sur le plan de la structure et de la logique de l'algorithme. Leur exécution dans Eclipse doit être confirmée par le test de référence.
 
-Ce projet met en pratique plusieurs concepts de l'ingénierie logicielle et de l'ingénierie dirigée par les modèles :
+## 8. Technologies
 
-- Modélisation avec Ecore.
-- Métamodélisation et génération de code.
-- Architecture modulaire avec les plugins Eclipse.
-- Édition de modèles EMF.
-- Transformation de graphes et de modèles.
-- Règles de transformation avec Henshin.
-- Machines à états finis et minimisation.
+| Technologie | Rôle |
+|---|---|
+| Java | Langage du code généré |
+| Eclipse IDE | Environnement de développement |
+| EMF | Définition et manipulation des modèles |
+| Ecore | Définition du métamodèle |
+| GenModel | Génération du code EMF |
+| OCL (OCLinEcore) | Contraintes sur le métamodèle |
+| Henshin 1.8 | Transformation de modèles par règles de graphes |
+| Eclipse PDE | Développement des plugins |
+| Git & GitHub | Gestion de versions |
 
-## 8. Structure de l'architecture
+## 9. Références
 
-```text
-             MACHINE À ÉTATS FINIS
-                      │
-                      ▼
-               Plugin fsm
-           Métamodèle Ecore
-             Classes Java
-                      │
-          ┌───────────┴───────────┐
-          ▼                       ▼
-      fsm.edit                fsm.editor
-   Couche d'édition          Couche éditeur
-          │                       │
-          └───────────┬───────────┘
-                      │
-                      ▼
-               Modèles EMF
-                      │
-                      ▼
-                 HENSHIN
-           Règles de transformation
-                      │
-                      ▼
-             Transformation FSM
-             (Minimisation)
-```
+- Cours *Ingénierie dirigée par les modèles*, Dr. Djeddai S., M2 Génie Logiciel, UMBB (2026).
+- Énoncés des TP2 à TP5 (IDM, UMBB, 2026/2027).
+- Documentation Henshin : https://www.eclipse.org/henshin/
 
+## 10. Auteure
+
+**Siham Sellami** – Master 2 Génie Logiciel, UMBB.
