@@ -159,12 +159,5 @@ Pour tester pas à pas, suivez le workflow de l'énoncé : `initMarking` seule (
 | Eclipse PDE | Développement des plugins |
 | Git & GitHub | Gestion de versions |
 
-## 9. Références
 
-- Cours *Ingénierie dirigée par les modèles*, Dr. Djeddai S., M2 Génie Logiciel, UMBB (2026).
-- Énoncés des TP2 à TP5 (IDM, UMBB, 2026/2027).
-- Documentation Henshin : https://www.eclipse.org/henshin/
 
-## 10. Auteure
-
-**Siham Sellami** – Master 2 Génie Logiciel, UMBB.
