@@ -29,7 +29,7 @@ La transformation de minimisation fusionne les états équivalents, c'est-à-dir
 ### Vue d'ensemble
  
 <p align="center">
-  <img src="docs/architecture_fsm.png" alt="Architecture du projet : métamodèle, code généré, transformation Henshin en quatre phases" width="100%"/>
+  <img src="architecture_fsm.png" alt="Architecture du projet : métamodèle, code généré, transformation Henshin en quatre phases" width="100%"/>
 </p>
 Le métamodèle `FiniteStateMachine.ecore` (M2) sert de base à tout le projet : EMF en génère le code Java (modèle, `fsm.edit`, `fsm.editor`), les automates `.fsm` (M1) lui sont conformes et `minimize.henshin` l'importe. La transformation `Minimize` exécute **dans l'ordre** quatre phases (marquage, équivalence, fusion, nettoyage) et modifie l'automate **en place**, car elle est endogène.
  
