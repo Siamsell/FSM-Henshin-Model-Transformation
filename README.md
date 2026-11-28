@@ -144,7 +144,7 @@ Pour tester pas à pas, suivez le workflow de l'énoncé : `initMarking` seule (
 - **Diagramme** : `minimize.henshin_diagram` peut être obsolète après une modification du module. Il faut le recréer à partir de `minimize.henshin`.
 - **Représentants** : le choix de l'état représentant est arbitraire. Le résultat peut donc contenir S2 au lieu de S1, par exemple. Les deux automates sont équivalents à un renommage près.
 - **Validation** : les règles ont été vérifiées sur le plan de la structure et de la logique de l'algorithme. Leur exécution dans Eclipse doit être confirmée par le test de référence.
-[![Architecture diagram of siamsell/fsm-henshin-model-transformation](https://gitdiagram.com/siamsell/fsm-henshin-model-transformation/diagram.png)](https://gitdiagram.com/siamsell/fsm-henshin-model-transformation?utm_source=readme&utm_medium=picture)
+
 ## 8. Technologies
 
 | Technologie | Rôle |
