@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Projet de modélisation et d'ingénierie dirigée par les modèles (IDM)</strong><br/>
-  Master 2 Génie Logiciel – Université M'Hamed Bougara de Boumerdès (UMBB)
+  Master 2 Génie Logiciel – 
 </p>
 
 <p align="center">
