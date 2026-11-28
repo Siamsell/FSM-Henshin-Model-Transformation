@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/Model%20Transformation-Henshin-blue" />
   <img src="https://img.shields.io/badge/Project-Academic-green" />
 </p>
+
 ## 1. Présentation
  
 Ce projet met en œuvre un environnement de modélisation et de transformation de **machines à états finis (FSM)** dans l'écosystème Eclipse Modeling.
