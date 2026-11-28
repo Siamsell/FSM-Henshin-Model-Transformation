@@ -19,7 +19,7 @@ Ce projet met en œuvre un environnement de modélisation et de transformation d
 - **EMF / Ecore** : définition du métamodèle des automates, génération du code Java, éditeur d'instances.
 - **Henshin** : définition et exécution d'une **transformation endogène** (FSM vers FSM) qui **minimise** un automate fini déterministe.
 
-La transformation de minimisation fusionne les états équivalents, c'est-à-dire les états qu'aucun mot ne permet de distinguer. Elle est fondée sur le **marquage des paires distinguables**, décrit dans le rappel du TP5 (le même problème est aussi traité par l'algorithme de Hopcroft).
+La transformation de minimisation fusionne les états équivalents, c'est-à-dire les états qu'aucun mot ne permet de distinguer. Elle est fondée sur le **marquage des paires distinguables** (le même problème est aussi traité par l'algorithme de Hopcroft).
 
 ## 2. Objectifs
 
