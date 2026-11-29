@@ -144,9 +144,11 @@ Pour tester pas à pas, suivez le workflow de l'énoncé : `initMarking` seule (
  
 - **Découpage de `mergeStates`** : une seule règle ne peut pas à la fois rediriger les transitions et supprimer l'état, car Henshin refuse la suppression tant qu'une arête pointe encore vers lui. La fusion est donc répartie sur plusieurs règles.
 - **Paramètre `a`** : il est de type `EBoolean` (et non `EString` comme le suggère l'énoncé), car la garde des transitions est booléenne dans ce métamodèle.
-- **Diagramme** : `minimize.henshin_diagram` peut être obsolète après une modification du module. Il faut le recréer à partir de `minimize.henshin`.
-- **Représentants** : le choix de l'état représentant est arbitraire. Le résultat peut donc contenir S2 au lieu de S1, par exemple. Les deux automates sont équivalents à un renommage près.
-- **Validation** : les règles ont été vérifiées sur le plan de la structure et de la logique de l'algorithme. Leur exécution dans Eclipse doit être confirmée par le test de référence.
+- **Diagramme** : `minimize.henshin_diagram` peut être obsolète après une modification du module.
+-  Il faut le recréer à partir de `minimize.henshin`.
+- **Représentants** : le choix de l'état représentant est arbitraire. Le résultat peut donc contenir S2 au lieu de S1, par exemple.
+-  Les deux automates sont équivalents à un renommage près.
+- **Validation** : les règles ont été vérifiées sur le plan de la structure et de la logique de l'algorithme. 
 ## 8. Technologies
  
 | Technologie | Rôle |
